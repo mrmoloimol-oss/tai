@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тая — Фотогалерея</title>
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter и уютный акцентный шрифт -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        cream: '#FAF7F2',
+                        sand: '#F2ECE1',
+                        espresso: '#2C221E',
+                        terracotta: '#D97736',
+                        terracottaDark: '#B85D22',
+                        taupe: '#7A6B63'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Плавная прокрутка и базовые стили */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #FAF7F2;
+            color: #2C221E;
+            overflow-x: hidden;
+        }
+
+        /* Анимация появления карточек */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .photo-card {
+            animation: fadeUp 0.5s ease-out forwards;
+        }
+
+        /* Режим коллажа (Masonry) */
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 1.5rem;
+        }
+        @media (min-width: 640px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Прогресс-бар слайд-шоу */
+        @keyframes progressFill {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+        .slideshow-progress {
+            animation: progressFill 4s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-espresso">
+
+    <!-- Декоративная верхняя полоса -->
+    <div class="h-1.5 w-full bg-gradient-to-r from-amber-300 via-terracotta to-amber-600"></div>
+
+    <!-- Шапка сайта -->
+    <header class="relative pt-10 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <div class="bg-white/80 backdrop-blur-md border border-sand rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
+            <!-- Фоновый декоративный след лапки -->
+            <svg class="absolute -right-6 -bottom-6 w-48 h-48 text-sand/70 pointer-events-none rotate-12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 1.48.92 2.74 2.22 3.25.41.16.85.25 1.28.25s.87-.09 1.28-.25c1.3-.51 2.22-1.77 2.22-3.25 0-1.93-1.57-3.5-3.5-3.5zm-5.5-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm11 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-8-3c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm5 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+            </svg>
+
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sand/80 text-terracottaDark text-xs font-semibold tracking-wide uppercase mb-4">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 1.48.92 2.74 2.22 3.25.41.16.85.25 1.28.25s.87-.09 1.28-.25c1.3-.51 2.22-1.77 2.22-3.25 0-1.93-1.57-3.5-3.5-3.5zm-5.5-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm11 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-8-3c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm5 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                        <span>Личный фотоальбом</span>
+                    </div>
+                    <h1 class="font-serif text-4xl sm:text-5xl font-bold text-espresso tracking-tight">
+                        Галерея Таи
+                    </h1>
+                    <p class="mt-2.5 text-taupe text-base sm:text-lg max-w-xl">
+                        Самые тёплые кадры, прогулки и любимые моменты. Нажмите на любое фото, чтобы открыть его во весь экран.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="startSlideshowBtn" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white font-medium shadow-md shadow-terracotta/20 transition-all active:scale-95 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <polygon points="5 3 19 12 5 21 5 3" fill="currentColor"></polygon>
+                        </svg>
+                        <span>Слайд-шоу</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Панель управления (Фильтры и Вид сетки) -->
+    <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full mb-6">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white/60 border border-sand rounded-2xl p-3">
+            
+            <!-- Фильтры: Все / Избранное -->
+            <div class="flex items-center gap-2">
+                <button id="filterAllBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-espresso text-white shadow-sm transition-all cursor-pointer">
+                    Все фото (<span id="totalCount">13</span>)
+                </button>
+                <button id="filterFavBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium text-taupe hover:bg-sand/70 transition-all cursor-pointer">
+                    <svg class="w-4 h-4 text-rose-500" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span>Избранное (<span id="favCount">0</span>)</span>
+                </button>
+            </div>
+
+            <!-- Переключатель вида и пути к папке -->
+            <div class="flex items-center justify-between sm:justify-end gap-2">
+                <!-- Переключатель пути (если файл положили внутрь папки один) -->
+                <button id="togglePathBtn" title="Переключить путь: папка 'один/' или текущая папка" class="px-3 py-2 rounded-xl text-xs font-medium text-taupe bg-sand/50 hover:bg-sand transition-colors cursor-pointer">
+                    Папка: <span id="currentPathLabel" class="font-semibold text-espresso">один/</span>
+                </button>
+
+                <div class="h-6 w-px bg-sand mx-1"></div>
+
+                <!-- Вид: Коллаж / Ровная сетка -->
+                <div class="inline-flex rounded-xl bg-sand/60 p-1">
+                    <button id="viewMasonryBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-espresso shadow-sm transition-all cursor-pointer">
+                        Коллаж
+                    </button>
+                    <button id="viewGridBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-taupe hover:text-espresso transition-all cursor-pointer">
+                        Сетка
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Основная сетка галереи -->
+    <main class="flex-grow px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-16">
+        <div id="galleryContainer" class="masonry-grid">
+            <!-- Карточки генерируются через JavaScript -->
+        </div>
+
+        <!-- Сообщение, если в избранном пусто -->
+        <div id="emptyFavMessage" class="hidden text-center py-16 bg-white/60 border border-sand rounded-3xl">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-sand flex items-center justify-center text-terracotta">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-espresso">В избранном пока пусто</h3>
+            <p class="text-taupe text-sm mt-1">Нажмите на сердечко на любой фотографии Таи, чтобы сохранить её сюда.</p>
+            <button id="resetFilterBtn" class="mt-4 px-5 py-2.5 rounded-xl bg-espresso text-white text-sm font-medium hover:bg-espresso/90 transition-colors cursor-pointer">
+                Показать все фото
+            </button>
+        </div>
+    </main>
+
+    <!-- Подвал сайта -->
+    <footer class="border-t border-sand bg-white/50 py-8 px-4 text-center text-sm text-taupe">
+        <p class="font-medium text-espresso">Фотогалерея собаки Таи 🐾</p>
+        <p class="mt-1 text-xs">
+            Поместите этот файл (<code class="bg-sand px-1.5 py-0.5 rounded text-espresso">index.html</code>) рядом с папкой <code class="bg-sand px-1.5 py-0.5 rounded text-espresso">один</code>, чтобы все снимки загрузились автоматически.
+        </p>
+    </footer>
+
+    <!-- Полноэкранный просмотрщик (Lightbox) -->
+    <div id="lightbox" class="fixed inset-0 z-50 hidden bg-espresso/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 select-none">
+        
+        <!-- Индикатор прогресса для режима слайд-шоу -->
+        <div id="slideshowBarContainer" class="hidden absolute top-0 left-0 right-0 h-1 bg-white/10">
+            <div id="slideshowProgressBar" class="h-full bg-terracotta slideshow-progress"></div>
+        </div>
+
+        <!-- Верхняя панель модального окна -->
+        <div class="flex items-center justify-between text-white z-10">
+            <div class="flex items-center gap-3">
+                <span id="lightboxCounter" class="px-3 py-1 rounded-full bg-white/10 text-sm font-medium">1 / 13</span>
+                <span id="lightboxTitle" class="text-sm sm:text-base text-white/80 truncate max-w-[180px] sm:max-w-md">Кадр #1</span>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Кнопка избранного в лайтбоксе -->
+                <button id="lightboxFavBtn" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer" title="В избранное">
+                    <svg id="lightboxFavIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                </button>
+
+                <!-- Кнопка паузы/запуска слайд-шоу -->
+                <button id="lightboxPlayBtn" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer" title="Слайд-шоу">
+                    <svg id="lightboxPlayIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                </button>
+
+                <!-- Кнопка закрытия -->
+                <button id="closeLightboxBtn" class="p-2.5 rounded-full bg-white/10 hover:bg-rose-500 text-white transition-colors cursor-pointer" title="Закрыть (Esc)">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Центральная область с изображением и стрелками -->
+        <div class="relative flex-grow flex items-center justify-center my-4 overflow-hidden">
+            <button id="prevPhotoBtn" class="absolute left-1 sm:left-4 z-10 p-3 rounded-full bg-black/40 hover:bg-terracotta text-white transition-all cursor-pointer" title="Предыдущее фото">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+
+            <img id="lightboxImg" src="" alt="Фотография Таи" class="max-h-[78vh] max-w-full object-contain rounded-2xl shadow-2xl transition-opacity duration-300">
+
+            <button id="nextPhotoBtn" class="absolute right-1 sm:right-4 z-10 p-3 rounded-full bg-black/40 hover:bg-terracotta text-white transition-all cursor-pointer" title="Следующее фото">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Нижняя подпись с именем файла -->
+        <div class="text-center text-white/50 text-xs truncate">
+            Файл: <span id="lightboxFilename" class="font-mono text-white/70"></span>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-espresso text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium pointer-events-none">
+        Уведомление
+    </div>
+
+    <script>
+        // Полный список всех 13 файлов из папки "один"
+        const photoFiles = [
+            { file: "4bbf9eb1-1860-4b92-ad73-784c4f11a36c.jpg", caption: "Тая • Кадр #1" },
+            { file: "Gemini_Generated_Image_3v02lv3v02lv3v02.jpeg", caption: "Тая • Кадр #2" },
+            { file: "Gemini_Generated_Image_3o0wla3o0wla3o0w.jpeg", caption: "Тая • Кадр #3" },
+            { file: "Gemini_Generated_Image_j74jjj74jjj74jjj.jpeg", caption: "Тая • Кадр #4" },
+            { file: "Gemini_Generated_Image_wzch0ywzch0ywzch.jpeg", caption: "Тая • Кадр #5" },
+            { file: "13cf5dfa-0398-43e0-8a85-bf4d24b0608b.webp", caption: "Тая • Кадр #6" },
+            { file: "Gemini_Generated_Image_2dpqfn2dpqfn2dpq.jpeg", caption: "Тая • Кадр #7" },
+            { file: "Gemini_Generated_Image_t9q5abt9q5abt9q5.jpeg", caption: "Тая • Кадр #8" },
+            { file: "Gemini_Generated_Image_22jifv22jifv22ji.jpeg", caption: "Тая • Кадр #9" },
+            { file: "Gemini_Generated_Image_jxqoeijxqoeijxqo.jpeg", caption: "Тая • Кадр #10" },
+            { file: "Gemini_Generated_Image_8qs3km8qs3km8qs3.jpeg", caption: "Тая • Кадр #11" },
+            { file: "Gemini_Generated_Image_69p6cj69p6cj69p6.jpeg", caption: "Тая • Кадр #12" },
+            { file: "image.png", caption: "Тая • Кадр #13" }
+        ];
+
+        // Состояние приложения
+        let folderPrefix = "один/";
+        let viewMode = "masonry"; // 'masonry' или 'grid'
+        let filterMode = "all";   // 'all' или 'fav'
+        let favorites = JSON.parse(localStorage.getItem("taya_favorites") || "[]");
+        
+        let currentVisibleList = [];
+        let currentLightboxIndex = 0;
+        let slideshowInterval = null;
+
+        // Элементы DOM
+        const galleryContainer = document.getElementById("galleryContainer");
+        const emptyFavMessage = document.getElementById("emptyFavMessage");
+        const totalCountEl = document.getElementById("totalCount");
+        const favCountEl = document.getElementById("favCount");
+        const currentPathLabel = document.getElementById("currentPathLabel");
+
+        const filterAllBtn = document.getElementById("filterAllBtn");
+        const filterFavBtn = document.getElementById("filterFavBtn");
+        const viewMasonryBtn = document.getElementById("viewMasonryBtn");
+        const viewGridBtn = document.getElementById("viewGridBtn");
+        const togglePathBtn = document.getElementById("togglePathBtn");
+        const resetFilterBtn = document.getElementById("resetFilterBtn");
+        const startSlideshowBtn = document.getElementById("startSlideshowBtn");
+
+        // Элементы Lightbox
+        const lightbox = document.getElementById("lightbox");
+        const lightboxImg = document.getElementById("lightboxImg");
+        const lightboxCounter = document.getElementById("lightboxCounter");
+        const lightboxTitle = document.getElementById("lightboxTitle");
+        const lightboxFilename = document.getElementById("lightboxFilename");
+        const lightboxFavBtn = document.getElementById("lightboxFavBtn");
+        const lightboxFavIcon = document.getElementById("lightboxFavIcon");
+        const lightboxPlayBtn = document.getElementById("lightboxPlayBtn");
+        const lightboxPlayIcon = document.getElementById("lightboxPlayIcon");
+        const slideshowBarContainer = document.getElementById("slideshowBarContainer");
+        const slideshowProgressBar = document.getElementById("slideshowProgressBar");
+
+        // Показ всплывающего уведомления
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.classList.remove("translate-y-20", "opacity-0");
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 2600);
+        }
+
+        // Обновление счётчиков
+        function updateCounters() {
+            totalCountEl.textContent = photoFiles.length;
+            favCountEl.textContent = favorites.length;
+        }
+
+        // Переключение избранного
+        function toggleFavorite(filename, event) {
+            if (event) event.stopPropagation();
+            const index = favorites.indexOf(filename);
+            if (index === -1) {
+                favorites.push(filename);
+                showToast("Добавлено в избранное ❤️");
+            } else {
+                favorites.splice(index, 1);
+                showToast("Убрано из избранного");
+            }
+            localStorage.setItem("taya_favorites", JSON.stringify(favorites));
+            updateCounters();
+            renderGallery();
+            if (!lightbox.classList.contains("hidden")) {
+                updateLightboxFavState();
+            }
+        }
+
+        // Отрисовка галереи
+        function renderGallery() {
+            currentVisibleList = filterMode === "fav"
+                ? photoFiles.filter(item => favorites.includes(item.file))
+                : [...photoFiles];
+
+            // Настройка классов контейнера
+            if (viewMode === "masonry") {
+                galleryContainer.className = "masonry-grid";
+            } else {
+                galleryContainer.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6";
+            }
+
+            if (currentVisibleList.length === 0) {
+                galleryContainer.innerHTML = "";
+                emptyFavMessage.classList.remove("hidden");
+                return;
+            } else {
+                emptyFavMessage.classList.add("hidden");
+            }
+
+            galleryContainer.innerHTML = currentVisibleList.map((item, idx) => {
+                const isFav = favorites.includes(item.file);
+                const fullSrc = folderPrefix + item.file;
+                const itemWrapperClass = viewMode === "masonry" ? "masonry-item" : "";
+                const imgAspectClass = viewMode === "grid" ? "aspect-[4/3] object-cover" : "w-full h-auto object-cover";
+
+                return `
+                    <article onclick="openLightbox(${idx})" style="animation-delay: ${idx * 40}ms"
+                        class="photo-card ${itemWrapperClass} group relative bg-white rounded-3xl overflow-hidden border border-sand shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer">
+                        
+                        <div class="relative overflow-hidden bg-sand/40">
+                            <img 
+                                src="${fullSrc}" 
+                                alt="${item.caption}" 
+                                loading="lazy"
+                                onerror="this.onerror=null; this.src='https://placehold.co/800x600/F2ECE1/7A6B63?text=${encodeURIComponent(fullSrc)}';"
+                                class="w-full ${imgAspectClass} group-hover:scale-105 transition-transform duration-500 ease-out"
+                            >
+                            
+                            <!-- Градиент при наведении -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-espresso/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+
+                            <!-- Кнопка лайка -->
+                            <button onclick="toggleFavorite('${item.file}', event)" 
+                                class="absolute top-3.5 right-3.5 p-2.5 rounded-full backdrop-blur-md transition-all duration-200 cursor-pointer ${isFav ? 'bg-white text-rose-500 shadow-md scale-105' : 'bg-espresso/30 text-white hover:bg-white hover:text-rose-500'}"
+                                title="${isFav ? 'Убрать из избранного' : 'В избранное'}">
+                                <svg class="w-5 h-5" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                </svg>
+                            </button>
+
+                            <!-- Нижняя плашка при наведении -->
+                            <div class="absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-white opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                                <span class="font-medium text-sm drop-shadow">${item.caption}</span>
+                                <span class="p-1.5 rounded-full bg-white/20 backdrop-blur-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        // Открытие Lightbox
+        function openLightbox(index, autoPlay = false) {
+            if (currentVisibleList.length === 0) return;
+            currentLightboxIndex = index;
+            updateLightboxContent();
+            lightbox.classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+
+            if (autoPlay) {
+                startSlideshowTimer();
+            } else {
+                stopSlideshowTimer();
+            }
+        }
+
+        // Закрытие Lightbox
+        function closeLightbox() {
+            stopSlideshowTimer();
+            lightbox.classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        // Обновление содержимого Lightbox
+        function updateLightboxContent() {
+            const item = currentVisibleList[currentLightboxIndex];
+            const fullSrc = folderPrefix + item.file;
+
+            lightboxImg.style.opacity = "0.4";
+            setTimeout(() => {
+                lightboxImg.src = fullSrc;
+                lightboxImg.onerror = function() {
+                    this.onerror = null;
+                    this.src = `https://placehold.co/1000x750/2C221E/FAF7F2?text=${encodeURIComponent(fullSrc)}`;
+                };
+                lightboxImg.style.opacity = "1";
+            }, 100);
+
+            lightboxCounter.textContent = `${currentLightboxIndex + 1} / ${currentVisibleList.length}`;
+            lightboxTitle.textContent = item.caption;
+            lightboxFilename.textContent = fullSrc;
+            updateLightboxFavState();
+        }
+
+        function updateLightboxFavState() {
+            const item = currentVisibleList[currentLightboxIndex];
+            const isFav = favorites.includes(item.file);
+            if (isFav) {
+                lightboxFavIcon.setAttribute("fill", "#f43f5e");
+                lightboxFavIcon.setAttribute("stroke", "#f43f5e");
+            } else {
+                lightboxFavIcon.setAttribute("fill", "none");
+                lightboxFavIcon.setAttribute("stroke", "currentColor");
+            }
+        }
+
+        function showNextPhoto() {
+            currentLightboxIndex = (currentLightboxIndex + 1) % currentVisibleList.length;
+            updateLightboxContent();
+            resetProgressBarAnimation();
+        }
+
+        function showPrevPhoto() {
+            currentLightboxIndex = (currentLightboxIndex - 1 + currentVisibleList.length) % currentVisibleList.length;
+            updateLightboxContent();
+            resetProgressBarAnimation();
+        }
+
+        // Управление слайд-шоу
+        function startSlideshowTimer() {
+            stopSlideshowTimer();
+            slideshowBarContainer.classList.remove("hidden");
+            lightboxPlayIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+            slideshowInterval = setInterval(showNextPhoto, 4000);
+        }
+
+        function stopSlideshowTimer() {
+            if (slideshowInterval) {
+                clearInterval(slideshowInterval);
+                slideshowInterval = null;
+            }
+            slideshowBarContainer.classList.add("hidden");
+            lightboxPlayIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+
+        function resetProgressBarAnimation() {
+            if (!slideshowInterval) return;
+            slideshowProgressBar.classList.remove("slideshow-progress");
+            void slideshowProgressBar.offsetWidth; // Перезапуск CSS-анимации
+            slideshowProgressBar.classList.add("slideshow-progress");
+        }
+
+        // Обработчики кнопок
+        filterAllBtn.addEventListener("click", () => {
+            filterMode = "all";
+            filterAllBtn.className = "px-4 py-2 rounded-xl text-sm font-medium bg-espresso text-white shadow-sm transition-all cursor-pointer";
+            filterFavBtn.className = "inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium text-taupe hover:bg-sand/70 transition-all cursor-pointer";
+            renderGallery();
+        });
+
+        filterFavBtn.addEventListener("click", () => {
+            filterMode = "fav";
+            filterFavBtn.className = "inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-espresso text-white shadow-sm transition-all cursor-pointer";
+            filterAllBtn.className = "px-4 py-2 rounded-xl text-sm font-medium text-taupe hover:bg-sand/70 transition-all cursor-pointer";
+            renderGallery();
+        });
+
+        resetFilterBtn.addEventListener("click", () => filterAllBtn.click());
+
+        viewMasonryBtn.addEventListener("click", () => {
+            viewMode = "masonry";
+            viewMasonryBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-espresso shadow-sm transition-all cursor-pointer";
+            viewGridBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-taupe hover:text-espresso transition-all cursor-pointer";
+            renderGallery();
+        });
+
+        viewGridBtn.addEventListener("click", () => {
+            viewMode = "grid";
+            viewGridBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-espresso shadow-sm transition-all cursor-pointer";
+            viewMasonryBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-taupe hover:text-espresso transition-all cursor-pointer";
+            renderGallery();
+        });
+
+        // Переключение пути (один/ или текущая директория)
+        togglePathBtn.addEventListener("click", () => {
+            folderPrefix = folderPrefix === "один/" ? "" : "один/";
+            currentPathLabel.textContent = folderPrefix || "./ (текущая)";
+            renderGallery();
+            showToast(`Путь изменён на: ${folderPrefix || "текущую папку"}`);
+        });
+
+        startSlideshowBtn.addEventListener("click", () => {
+            if (currentVisibleList.length === 0) filterAllBtn.click();
+            openLightbox(0, true);
+        });
+
+        // События внутри Lightbox
+        document.getElementById("closeLightboxBtn").addEventListener("click", closeLightbox);
+        document.getElementById("nextPhotoBtn").addEventListener("click", () => {
+            stopSlideshowTimer();
+            showNextPhoto();
+        });
+        document.getElementById("prevPhotoBtn").addEventListener("click", () => {
+            stopSlideshowTimer();
+            showPrevPhoto();
+        });
+
+        lightboxFavBtn.addEventListener("click", () => {
+            const item = currentVisibleList[currentLightboxIndex];
+            toggleFavorite(item.file);
+        });
+
+        lightboxPlayBtn.addEventListener("click", () => {
+            if (slideshowInterval) {
+                stopSlideshowTimer();
+            } else {
+                startSlideshowTimer();
+            }
+        });
+
+        // Закрытие по клику на тёмный фон
+        lightbox.addEventListener("click", (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        // Управление с клавиатуры
+        document.addEventListener("keydown", (e) => {
+            if (lightbox.classList.contains("hidden")) return;
+            if (e.key === "Escape") closeLightbox();
+            if (e.key === "ArrowRight") { stopSlideshowTimer(); showNextPhoto(); }
+            if (e.key === "ArrowLeft") { stopSlideshowTimer(); showPrevPhoto(); }
+        });
+
+        // Поддержка свайпов на мобильных устройствах
+        let touchStartX = 0;
+        lightbox.addEventListener("touchstart", (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        lightbox.addEventListener("touchend", (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 50) {
+                stopSlideshowTimer();
+                showNextPhoto();
+            } else if (touchEndX - touchStartX > 50) {
+                stopSlideshowTimer();
+                showPrevPhoto();
+            }
+        }, { passive: true });
+
+        // Инициализация при загрузке страницы
+        updateCounters();
+        renderGallery();
+    </script>
+</body>
+</html>
